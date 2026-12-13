@@ -1,0 +1,9 @@
+---
+iosxe:
+  devices:
+    - name: sw-ber-23
+      configuration:
+        system:
+          http:
+            server: false
+            secure_server: false

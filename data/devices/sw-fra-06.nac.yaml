@@ -1,0 +1,9 @@
+---
+iosxe:
+  devices:
+    - name: sw-fra-06
+      configuration:
+        system:
+          http:
+            server: false
+            secure_server: false

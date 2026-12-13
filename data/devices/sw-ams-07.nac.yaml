@@ -1,0 +1,9 @@
+---
+iosxe:
+  devices:
+    - name: sw-ams-07
+      configuration:
+        system:
+          http:
+            server: false
+            secure_server: false
