@@ -1,0 +1,59 @@
+# Plan on every pull request, apply after merge. Needs a runner that can reach
+# the devices (self-hosted, label "iosxe-lab"); enable it by setting the
+# repository variable DEPLOY_ENABLED=true. Without it only validate.yml runs.
+name: Plan and apply
+on:
+  pull_request:
+    paths: ["data/**", "main.tf", "nac.yaml"]
+  push:
+    branches: [main]
+    paths: ["data/**", "main.tf", "nac.yaml"]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+env:
+  IOSXE_USERNAME: ${{ secrets.IOSXE_USERNAME }}
+  IOSXE_PASSWORD: ${{ secrets.IOSXE_PASSWORD }}
+
+jobs:
+  plan:
+    if: github.event_name == 'pull_request' && vars.DEPLOY_ENABLED == 'true'
+    runs-on: [self-hosted, iosxe-lab]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv tool install nac-cli
+      - run: nac setup --yes
+      - run: nac init
+      - run: nac validate
+      - name: Plan
+        run: nac plan -no-color | tee plan.txt
+      - name: Comment the plan on the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "### Terraform plan"
+            echo '```'
+            tail -c 60000 plan.txt
+            echo '```'
+          } > comment.md
+          gh pr comment "${{ github.event.pull_request.number }}" --body-file comment.md
+
+  apply:
+    if: github.event_name == 'push' && vars.DEPLOY_ENABLED == 'true'
+    runs-on: [self-hosted, iosxe-lab]
+    timeout-minutes: 60
+    # Approval gate: configure required reviewers on this environment.
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv tool install nac-cli
+      - run: nac setup --yes
+      - run: nac init
+      - run: nac plan
+      - run: nac apply

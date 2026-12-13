@@ -1,0 +1,8 @@
+---
+# Baseline: one lab device. IQ-driven pull requests add data/devices/<name>.nac.yaml.
+iosxe:
+  devices:
+    - name: lab-canary
+      configuration:
+        system:
+          hostname: lab-canary

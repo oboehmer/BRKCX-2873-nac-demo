@@ -1,0 +1,6 @@
+# Network-as-Code project configuration (https://github.com/netascode/nac).
+# The IOS-XE schema, rules and tested tool versions come from the Terraform
+# module (nac/manifest.yaml); `nac init` fetches it, `nac validate` uses it.
+data:
+  paths:
+    - data/

@@ -1,0 +1,25 @@
+name: Validate
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Install nac
+        run: uv tool install nac-cli
+      - name: Set up toolchain
+        run: nac setup --yes
+      - name: Fetch the module (schema and rules ship with it)
+        run: nac init
+      - name: Validate the data model against the IOS-XE schema
+        run: nac validate
