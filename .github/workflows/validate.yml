@@ -17,8 +17,11 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - name: Install nac
         run: uv tool install nac-cli
-      - name: Set up toolchain
-        run: nac setup --yes
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false  # nac setup --yes would query the GitHub API unauthenticated and hit rate limits
+      - name: Check the toolchain
+        run: nac setup
       - name: Fetch the module (schema and rules ship with it)
         run: nac init
       - name: Validate the data model against the IOS-XE schema
